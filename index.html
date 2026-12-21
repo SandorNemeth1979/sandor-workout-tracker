@@ -15,7 +15,44 @@ $('previous-toggle').addEventListener('click',()=>{const panel=$('previous-panel
 let selectedSeconds=90,remainingSeconds=90,timerDeadline=null,timerInterval=null;
 const timerDisplay=$('timer-display'),timerMessage=$('timer-message');
 function showTimer(){const seconds=Math.max(0,Math.ceil(remainingSeconds));timerDisplay.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-function stopTick(){if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}}
+function stopTick(){if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}}let restAudioContext;
+
+function playRestBeep() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    restAudioContext ||= new AudioContextClass();
+
+    if (restAudioContext.state === 'suspended') {
+      restAudioContext.resume();
+    }
+
+    const oscillator = restAudioContext.createOscillator();
+    const gain = restAudioContext.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 660;
+
+    gain.gain.setValueAtTime(0.0001, restAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.08, restAudioContext.currentTime + 0.02
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001, restAudioContext.currentTime + 0.22
+    );
+
+    oscillator.connect(gain);
+    gain.connect(restAudioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(restAudioContext.currentTime + 0.23);
+  } catch (error) {
+    console.warn('Rest beep unavailable', error);
+  }
+}
 function tickTimer(){if(timerDeadline===null)return;remainingSeconds=Math.max(0,(timerDeadline-Date.now())/1000);showTimer();if(remainingSeconds<=0){stopTick();timerDeadline=null;timerMessage.textContent='Rest complete. Ready for your next set!';if(navigator.vibrate)navigator.vibrate([150,100,150])}}
 document.querySelectorAll('[data-seconds]').forEach(b=>b.addEventListener('click',()=>{stopTick();timerDeadline=null;selectedSeconds=Number(b.dataset.seconds);remainingSeconds=selectedSeconds;document.querySelectorAll('[data-seconds]').forEach(x=>x.classList.toggle('selected',x===b));timerMessage.textContent='';showTimer()}));
 $('timer-start').addEventListener('click',()=>{if(timerDeadline!==null)return;if(remainingSeconds<=0)remainingSeconds=selectedSeconds;timerDeadline=Date.now()+remainingSeconds*1000;timerMessage.textContent='Resting...';tickTimer();timerInterval=setInterval(tickTimer,200)});
