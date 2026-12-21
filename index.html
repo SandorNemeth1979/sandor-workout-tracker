@@ -61,11 +61,29 @@ button {
 }
 
 .exercise-image {
-  width: 100%;
-  height: 180px;
+  width: 90px;
+  height: 90px;
   object-fit: cover;
   border-radius: 10px;
-  margin-bottom: 12px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.card .row {
+  flex: 1;
+  min-width: 180px;
+}
+
+.card .small,
+.card .details {
+  width: 100%;
 }
 
 .row {
